@@ -1,0 +1,15 @@
+Dataset            : Rice (Cammeo and Osmancik), UCI ID 545
+URL & DOI          : https://archive.ics.uci.edu/dataset/545/rice+cammeo+and+osmancik | 10.24432/C5MW4Z
+Lisensi            : CC BY 4.0
+Model terpilih (CV): SVM (RBF)
+Parameter terbaik  : {'clf__C': 10, 'clf__gamma': 0.1}
+CV macro-F1        : 0.9320 ± 0.0122
+CV accuracy        : 0.9334 ± 0.0122
+Accuracy (uji)     : 0.9134
+Macro-F1 (uji)     : 0.9110
+Jumlah salah (uji) : 66 dari 762 (8.66%)
+Uji McNemar (uji)  :
+  - SVM (RBF) vs KNN: b=6, c=6, p=1.0000
+  - SVM (RBF) vs Decision Tree: b=5, c=7, p=0.7744
+Seed               : 42
+Versi lingkungan   : python=3.14.4, numpy=2.3.5, pandas=2.3.3, scikit-learn=1.8.0, scipy=1.16.3, matplotlib=3.10.7, ucimlrepo=0.0.7
