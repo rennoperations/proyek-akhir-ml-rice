@@ -233,11 +233,11 @@ Audit kualitas dasar terhadap 3.810 observasi memastikan nol nilai hilang pada k
   caption: [Distribusi kelas Osmancik dan Cammeo pada seluruh dataset (#emph[n] = 3.810).],
 ) <fig_dist>
 
-Gambar 1 memperlihatkan proporsi 57,22% Osmancik (2.180 biji) dan 42,78% Cammeo (1.630 biji). Ketimpangan moderat ini membuat penebak kelas mayoritas sudah meraih #emph[accuracy] 0,5722. Oleh karena itu, audit kualitas dasar dilakukan sebelum pemisahan guna menetapkan skema #emph[stratified split] dan memilih #emph[macro-F1] sebagai metrik utama. Eksplorasi statistik fitur selanjutnya dijalankan khusus pada data latih.
+Gambar 1 memperlihatkan proporsi 57,22% Osmancik (2.180 biji) dan 42,78% Cammeo (1.630 biji). Ketimpangan moderat ini membuat penebak kelas mayoritas sudah meraih #emph[accuracy] 0,5722. Karena itu, pemisahan memakai #emph[stratified split], metrik utama memakai #emph[macro-F1], dan eksplorasi statistik hanya dijalankan pada data latih.
 
 == Statistik deskriptif dan temuan visualisasi
 
-Tabel 2 merangkum statistik deskriptif beserta rata-rata dan median per kelas pada 3.048 observasi data latih (1.304 Cammeo dan 1.744 Osmancik). Biji Cammeo berukuran lebih besar daripada Osmancik dengan selisih relatif rata-rata `Area` sebesar +22,75% (median +23,12%), `Convex_Area` +22,99%, dan `Major_Axis_Length` +16,70%. Sebaliknya, `Extent` hanya berbeda -3,04% pada rata-rata dan -3,15% pada median.
+Tabel 2 merangkum statistik deskriptif beserta rata-rata dan median per kelas pada 3.048 observasi data latih (1.304 Cammeo dan 1.744 Osmancik). Biji Cammeo berukuran lebih besar daripada Osmancik dengan selisih relatif rata-rata `Area` sebesar +22,75%, `Convex_Area` +22,99%, dan `Major_Axis_Length` +16,70%. Sebaliknya, `Extent` hanya berbeda -3,04% pada rata-rata dan -3,15% pada median.
 
 #figure(
   booktab(
@@ -265,7 +265,7 @@ Tabel 2 merangkum statistik deskriptif beserta rata-rata dan median per kelas pa
   caption: [#emph[Boxplot] tujuh fitur morfologi berdasarkan varietas pada data latih.],
 ) <fig_box>
 
-Tabel 2 dan Gambar 2 memperlihatkan perbedaan skala antarfitur yang lebar: `Area` dan `Convex_Area` bernilai belasan ribu, sedangkan `Eccentricity` dan `Extent` bernilai di bawah 1. Standardisasi wajib diterapkan agar jarak Euklides pada KNN dan kernel RBF pada SVM tidak didominasi fitur berskala besar. Gambar 2 juga menunjukkan kotak antarkuartil `Extent` saling bertumpuk penuh sehingga daya pembedanya rendah.
+Tabel 2 dan Gambar 2 memperlihatkan skala antarfitur yang sangat berbeda (`Area` dan `Convex_Area` bernilai belasan ribu, `Eccentricity` dan `Extent` di bawah 1), sehingga standardisasi wajib diterapkan agar jarak pada KNN dan kernel RBF pada SVM tidak didominasi fitur berskala besar. Kotak antarkuartil `Extent` juga bertumpuk penuh, tanda daya pembedanya rendah.
 
 #figure(
   grid(
@@ -282,7 +282,7 @@ Tabel 2 dan Gambar 2 memperlihatkan perbedaan skala antarfitur yang lebar: `Area
   caption: [Keterpisahan kelas pada pasangan fitur ukuran (kiri) serta pasangan bentuk dan rasio (kanan).],
 ) <fig_scat>
 
-Matriks korelasi pada Gambar 3 (kiri) menunjukkan multikolinearitas tinggi pada kelompok fitur ukuran: `Area` berkorelasi 1,00 dengan `Convex_Area`, `Area` dengan `Perimeter` sebesar 0,97, serta `Perimeter` dengan `Major_Axis_Length` sebesar 0,97. Pada Gambar 4, pasangan `Area` dan `Major_Axis_Length` membentuk dua kelompok bergeser dengan zona tumpang tindih di sekitar `Area` 12.000 sampai 14.000. Pasangan `Eccentricity` dan `Extent` saling bercampur. Proyeksi PCA dua komponen (Gambar 3, kanan) menangkap 86,9% variansi total (PC1 sebesar 65,4% didominasi fitur ukuran; PC2 sebesar 21,5% didominasi `Eccentricity` dan `Minor_Axis_Length`). Karena 13,1% variansi tersisa, pemodelan tetap menggunakan seluruh tujuh fitur.
+Matriks korelasi (Gambar 3, kiri) menunjukkan multikolinearitas tinggi pada fitur ukuran: `Area` dan `Convex_Area` berkorelasi 1,00, `Area` dan `Perimeter` 0,97, serta `Perimeter` dan `Major_Axis_Length` 0,97. Pada Gambar 4, pasangan `Area` dan `Major_Axis_Length` membentuk dua kelompok dengan zona tumpang tindih di sekitar `Area` 12.000–14.000, sedangkan `Eccentricity` dan `Extent` saling bercampur. PCA dua komponen (Gambar 3, kanan) menangkap 86,9% variansi (PC1 didominasi fitur ukuran); karena 13,1% variansi tersisa, ketujuh fitur tetap dipakai.
 
 #heading(level: 1, numbering: none, outlined: false)[BAB 3 METODOLOGI]
 #counter(heading).update(2)
@@ -592,29 +592,25 @@ Gambar 13 (kanan) membongkar artefak `Convex_Area`. Mengacak `Area` dan `Convex_
 
 == Jawaban terhadap tujuan
 
-1. *Kemampuan fitur morfologi:* ketujuh fitur morfologi mampu membedakan varietas Cammeo dan Osmancik dengan baik. Pada data uji (#emph[n] = 762), model terpilih mencapai #emph[accuracy] 0,9134 dan #emph[macro-F1] 0,9110, melampaui #emph[baseline] mayoritas (#emph[accuracy] 0,5722, #emph[macro-F1] 0,3639). Sebanyak 8,66% observasi tetap salah diprediksi pada zona tumpang tindih kedua varietas.
-2. *Perbandingan algoritme:* SVM (RBF) (`C` = 10, `gamma` = 0,1) terpilih berdasarkan #emph[macro-F1] validasi silang tertinggi (0,9320 ± 0,0122). Namun, selisihnya terhadap KNN (0,9280) dan #emph[Decision Tree] (0,9247) berada di bawah simpangan baku antarlipatan, dan uji McNemar pada data uji (#emph[p] = 1,0000 terhadap KNN; #emph[p] = 0,7744 terhadap #emph[Decision Tree]) menunjukkan ketiganya tidak berbeda secara signifikan. #emph[Repeated CV] 50 lipatan menegaskan bahwa SVM konsisten sedikit di depan (peringkat pertama 40 kali), tetapi selisihnya tetap tidak signifikan, dan ROC-AUC uji SVM (0,9570) justru terendah. #emph[Decision Tree] (`max_depth` = 3) menawarkan alternatif paling sederhana dan transparan.
-3. *Pola kesalahan dan fitur dominan:* kesalahan didominasi oleh Cammeo yang diprediksi sebagai Osmancik (40 dari 326 kasus) pada biji Cammeo berukuran kecil, serta Osmancik berukuran panjang yang menyerupai Cammeo (26 dari 436 kasus) pada zona `PC1` -1 sampai +1,5. Fitur ukuran (`Major_Axis_Length`, `Area`, `Perimeter`) serta `Eccentricity` berperan utama, sedangkan `Extent` hampir tidak berpengaruh. Pelaporan #emph[macro-F1] memastikan kinerja kelas minoritas Cammeo terukur seimbang.
+1. *Kemampuan fitur morfologi:* ketujuh fitur morfologi mampu membedakan varietas Cammeo dan Osmancik dengan baik. Pada data uji (#emph[n] = 762), model terpilih mencapai #emph[accuracy] 0,9134 dan #emph[macro-F1] 0,9110, melampaui #emph[baseline] mayoritas (#emph[accuracy] 0,5722, #emph[macro-F1] 0,3639).
+2. *Perbandingan algoritme:* SVM (RBF) (`C` = 10, `gamma` = 0,1) terpilih berdasarkan #emph[macro-F1] validasi silang tertinggi (0,9320 ± 0,0122), tetapi selisihnya terhadap KNN (0,9280) dan #emph[Decision Tree] (0,9247) tidak signifikan, baik pada uji McNemar (#emph[p] = 1,0000 dan #emph[p] = 0,7744) maupun pada #emph[repeated CV] 50 lipatan. ROC-AUC uji SVM (0,9570) justru terendah, sehingga #emph[Decision Tree] (`max_depth` = 3) layak menjadi alternatif yang lebih transparan.
+3. *Pola kesalahan dan fitur dominan:* kesalahan didominasi oleh Cammeo yang diprediksi sebagai Osmancik (40 dari 326 kasus) pada biji Cammeo berukuran kecil, serta Osmancik berukuran panjang yang menyerupai Cammeo (26 dari 436 kasus) pada zona `PC1` -1 sampai +1,5. Fitur ukuran (`Major_Axis_Length`, `Area`, `Perimeter`) serta `Eccentricity` berperan utama, sedangkan `Extent` hampir tidak berpengaruh.
 
-== Apa yang didukung data, dan apa yang tidak
+== Manfaat potensial dan batas klaim
 
-Data #emph[mendukung] tiga klaim: fitur morfologi tabular cukup kuat untuk memisahkan kedua varietas (sekitar 91% prediksi benar pada data uji), kesalahan berkumpul pada butir berukuran menengah di zona tumpang tindih, dan informasi ukuran mendominasi keputusan. Data #emph[tidak mendukung] klaim bahwa SVM terbaik secara mutlak, peringkat pasti di dalam blok ukuran, maupun akurasi 91% sebagai jaminan untuk beras Indonesia. Klaim-klaim terakhir itulah yang paling mudah terucap saat presentasi, dan justru yang paling perlu ditahan.
-
-== Manfaat potensial
-
-Model klasifikasi berbasis fitur morfologi ini dapat dikembangkan sebagai sistem penyortiran awal mutu beras secara otomatis. Dengan akurasi sekitar 91%, model lebih tepat menjadi alat bantu penyaringan cepat, bukan pengganti petugas: butir di zona tumpang tindih ukuran sebaiknya tetap diteruskan ke pemeriksaan manual.
+Model ini dapat dikembangkan sebagai penyortir awal mutu beras, tetapi dengan akurasi sekitar 91% perannya adalah alat bantu penyaringan cepat, bukan pengganti petugas: butir di zona tumpang tindih ukuran sebaiknya tetap diperiksa manual. Data #emph[mendukung] tiga klaim, yaitu fitur morfologi cukup kuat memisahkan kedua varietas, kesalahan berkumpul di zona tumpang tindih ukuran, dan informasi ukuran mendominasi keputusan. Data #emph[tidak mendukung] klaim bahwa SVM terbaik secara mutlak, peringkat pasti di dalam blok ukuran, atau akurasi 91% sebagai jaminan untuk beras Indonesia; klaim inilah yang paling mudah terucap saat presentasi, dan justru paling perlu ditahan.
 
 == Keterbatasan data dan metode
 
-- *Cakupan varietas dan wilayah:* dataset hanya memuat dua varietas beras asal Turki; penerapan pada varietas lokal Indonesia memerlukan pengumpulan data baru serta kalibrasi ulang.
+- *Cakupan varietas dan wilayah:* dataset hanya memuat dua varietas beras asal Turki; varietas lokal Indonesia memerlukan data baru dan kalibrasi ulang.
 - *Informasi ekstraksi citra:* fitur tersedia dalam format tabular tanpa keterangan teknis pencahayaan, resolusi kamera, dan konversi piksel ke satuan fisik.
-- *Skema pemisahan tunggal dan ruang pencarian:* kestabilan peringkat sudah diperiksa dengan #emph[repeated CV] 50 lipatan di data latih, tetapi angka akhir pada data uji tetap berasal dari satu pembagian 80:20 (762 observasi). Ruang pencarian parameter juga dibatasi sehingga KNN dan #emph[Decision Tree] menyentuh batas #emph[grid] sebelum diuji sensitivitasnya.
-- *Evaluasi fitur kolinear dan skor model:* #emph[grouped permutation importance] mengoreksi sebagian distorsi korelasi 1,00 antara `Area` dan `Convex_Area`, tetapi urutan di dalam blok ukuran tetap tidak dapat dipastikan. Skor SVM berupa #emph[decision function] yang belum dikalibrasi, sehingga belum dapat dibaca sebagai probabilitas.
+- *Skema pemisahan tunggal dan ruang pencarian:* #emph[repeated CV] sudah menguji kestabilan peringkat di data latih, tetapi angka uji tetap berasal dari satu pembagian 80:20, dan #emph[grid] KNN serta #emph[Decision Tree] sempat menyentuh batasnya.
+- *Evaluasi fitur kolinear dan skor model:* #emph[grouped permutation importance] hanya mengoreksi sebagian distorsi korelasi `Area`–`Convex_Area`, dan skor SVM belum dikalibrasi sebagai probabilitas.
 
 == Saran pengembangan
 
-1. Menetapkan ambang keputusan berdasarkan biaya kesalahan nyata. Misalnya, bila salah melabeli Cammeo sebagai Osmancik lebih merugikan, ambang dapat digeser untuk menaikkan #emph[recall] Cammeo, dengan ambang dipilih melalui validasi silang data latih.
-2. Mengalibrasi skor model (misalnya `CalibratedClassifierCV`) agar keluaran dapat dibaca sebagai tingkat keyakinan untuk memprioritaskan pemeriksaan manual.
+1. Menetapkan ambang keputusan berdasarkan biaya kesalahan nyata, misalnya menaikkan #emph[recall] Cammeo, dengan ambang dipilih melalui validasi silang data latih.
+2. Mengalibrasi skor model (misalnya `CalibratedClassifierCV`) agar dapat dipakai sebagai tingkat keyakinan untuk pemeriksaan manual.
 3. Menghimpun data morfologi varietas beras Indonesia dengan kondisi pencitraan terstandar apabila model diadaptasi untuk penyortiran dalam negeri.
 
 // ============================================================================
