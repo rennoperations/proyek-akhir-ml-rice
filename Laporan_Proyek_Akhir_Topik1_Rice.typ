@@ -690,6 +690,35 @@ Seluruh eksperimen direproduksi tanpa galat pada berkas notebook dan luaran beri
 - *Notebook final:* `Topik1_Rice_Klasifikasi_Notebook_Final.ipynb` (67 sel; `execution_count` 1 sampai 31; dijalankan ulang dari awal tanpa galat pada Python 3.14.4).
 - *Direktori artefak (`hasil_rice/`):* memuat 17 tabel CSV (`tabel_statistik_latih.csv`, `tabel_profil_kelas_latih.csv`, `tabel_cv_train.csv`, `tabel_cv_per_fold.csv`, `tabel_sensitivitas_fitur_cv.csv`, `tabel_uji.csv`, `confusion_matrix_terpilih.csv`, `classification_report_terpilih.csv`, `profil_kesalahan_4kelompok.csv`, `contoh_observasi_salah.csv`, `dt_feature_importance.csv`, `permutation_importance.csv`, `tabel_repeated_cv_per_lipatan.csv`, `tabel_repeated_cv_ringkas.csv`, `tabel_repeated_cv_uji_berpasangan.csv`, `tabel_roc_auc_uji.csv`, `grouped_permutation_importance.csv`), berkas ringkasan `ringkasan.txt`, serta 20 berkas visualisasi PNG di `hasil_rice/figures/`.
 - *Repositori daring:* #link("https://github.com/rennoperations/proyek-akhir-ml-rice")[`https://github.com/rennoperations/proyek-akhir-ml-rice`] (notebook, artefak, dan sumber laporan).
+
+Gambar L.1 sampai L.3 memperlihatkan cuplikan notebook final yang telah dijalankan dan halaman repositori proyek.
+
+#figure(
+  image("assets/lampiran/L1_notebook_awal.png", height: 19cm),
+  caption: [Cuplikan bagian awal notebook final: identitas kelompok, sumber dataset resmi UCI, dan alur kerja.],
+  kind: "lampiran",
+  supplement: [Gambar],
+  numbering: n => "L." + str(n),
+  outlined: false,
+)
+
+#figure(
+  image("assets/lampiran/L2_notebook_uji_ketahanan.png", height: 20cm),
+  caption: [Cuplikan keluaran notebook pada Bagian 12 (uji ketahanan: #emph[repeated CV] dan uji berpasangan).],
+  kind: "lampiran",
+  supplement: [Gambar],
+  numbering: n => "L." + str(n),
+  outlined: false,
+)
+
+#figure(
+  image("assets/lampiran/L3_repositori.png", width: 15cm),
+  caption: [Halaman repositori GitHub proyek (`https://github.com/rennoperations/proyek-akhir-ml-rice`).],
+  kind: "lampiran",
+  supplement: [Gambar],
+  numbering: n => "L." + str(n),
+  outlined: false,
+)
 ]
 
 == Lampiran B: Tabel kontribusi anggota kelompok
