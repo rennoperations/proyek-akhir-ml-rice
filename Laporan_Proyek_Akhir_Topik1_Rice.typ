@@ -557,7 +557,7 @@ Interpretasi fitur menghasilkan dua temuan utama:
 
 == Uji ketahanan: #emph[repeated CV], ROC-AUC, dan #emph[grouped permutation]
 
-Satu kali validasi silang dan satu kali #emph[split] meninggalkan dua keberatan yang wajar. Pertama, apakah urutan SVM, KNN, lalu #emph[Decision Tree] hanya kebetulan cara lipatan dibagi? Kedua, apakah angka 0,4069 untuk `Convex_Area` bisa dipercaya? Tabel 12, Tabel 13, dan Gambar 13 menjawab keduanya. Seluruh pemeriksaan ini bersifat pelaporan; model terpilih tetap SVM (RBF).
+Satu kali validasi silang dan satu kali #emph[split] menyisakan dua keberatan: apakah urutan SVM, KNN, lalu #emph[Decision Tree] hanya kebetulan pembagian lipatan, dan apakah angka 0,4069 untuk `Convex_Area` bisa dipercaya? Tabel 12 dan Gambar 13 menjawab keduanya sebagai pelaporan tambahan; model terpilih tetap SVM (RBF).
 
 #figure(
   booktab(
@@ -572,29 +572,11 @@ Satu kali validasi silang dan satu kali #emph[split] meninggalkan dua keberatan 
   caption: [#emph[Repeated stratified 5-fold CV] (10 ulangan, data latih) dan ROC-AUC pada data uji (kelas positif Osmancik).],
 ) <tab_robust>
 
-Hasilnya tegas sekaligus merendahkan hati. SVM memang konsisten di depan: peringkat pertama di 40 dari 50 lipatan, mengalahkan KNN di 41 lipatan dan #emph[Decision Tree] di 44 lipatan. Akan tetapi, rata-rata keunggulannya hanya 0,0035 dan 0,0064 poin, dan #emph[corrected resampled t-test] tidak signifikan pada taraf 5% (#emph[p] = 0,1638 dan #emph[p] = 0,0538). ROC-AUC bahkan membalik urutan: SVM (0,9570) berada di bawah KNN (0,9675) dan #emph[Decision Tree] (0,9691). Kurva SVM tertinggal di wilayah #emph[false positive rate] rendah, artinya ada butir Cammeo yang diberi skor sangat "Osmancik". Perlu dicatat, #emph[Decision Tree] hanya memiliki 8 nilai skor unik sehingga kurvanya kasar. Pesannya jelas: pada ambang bawaan ketiga model setara, dan jika ambang kelak perlu digeser, SVM bukan pilihan yang otomatis paling unggul.
-
-#figure(
-  booktab(
-    columns: (7.6cm, 4.4cm),
-    align: (left, right),
-    size: 8.4pt,
-    table.header([*Fitur atau grup yang diacak (SVM RBF, data uji)*], [*Penurunan Macro-F1*]),
-    [`Convex_Area` saja (permutasi tunggal, Gambar 11)], [0,4069 ± 0,0168],
-    [`Area` + `Convex_Area` (diacak bersama)], [0,2622 ± 0,0188],
-    [Seluruh blok ukuran (`Area`, `Convex_Area`, `Perimeter`, `Major_Axis_Length`)], [0,3810 ± 0,0190],
-    [`Eccentricity`], [0,0427 ± 0,0056],
-    [`Major_Axis_Length`], [0,0218 ± 0,0055],
-    [`Minor_Axis_Length`], [0,0097 ± 0,0038],
-    [`Perimeter`], [0,0057 ± 0,0049],
-    [`Extent`], [-0,0000 ± 0,0027],
-  ),
-  caption: [#emph[Grouped permutation importance] model SVM (RBF) pada data uji (20 ulangan).],
-) <tab_grp>
+SVM memang konsisten di depan: peringkat pertama di 40 dari 50 lipatan, mengalahkan KNN di 41 lipatan dan #emph[Decision Tree] di 44 lipatan. Namun, keunggulannya hanya 0,0035 dan 0,0064 poin, dan #emph[corrected resampled t-test] tidak signifikan pada taraf 5% (#emph[p] = 0,1638 dan #emph[p] = 0,0538). ROC-AUC bahkan membalik urutan: SVM (0,9570) di bawah KNN (0,9675) dan #emph[Decision Tree] (0,9691), karena sebagian butir Cammeo diberi skor sangat "Osmancik" oleh SVM (#emph[Decision Tree] hanya memiliki 8 nilai skor unik, sehingga kurvanya kasar). Jadi, pada ambang bawaan ketiga model setara, dan bila ambang kelak perlu digeser, SVM bukan pilihan yang otomatis paling unggul.
 
 #figure(
   grid(
-    columns: (1fr, 1.25fr),
+    columns: (0.85fr, 1.15fr),
     gutter: 0.35cm,
     image("hasil_rice/figures/18_roc_uji.png", width: 100%),
     image("hasil_rice/figures/19_grouped_permutation.png", width: 100%),
@@ -602,7 +584,7 @@ Hasilnya tegas sekaligus merendahkan hati. SVM memang konsisten di depan: pering
   caption: [Kurva ROC ketiga model pada data uji (kiri) dan #emph[grouped permutation importance] SVM RBF (kanan).],
 ) <fig_robust>
 
-Tabel 13 membongkar artefak `Convex_Area`. Ketika `Area` dan `Convex_Area` diacak bersama, penurunan #emph[macro-F1] turun menjadi 0,2622. Lebih mencolok lagi, mengacak #emph[seluruh] empat fitur ukuran sekaligus hanya menurunkan 0,3810, masih di bawah 0,4069. Menghancurkan seluruh informasi ukuran ternyata merugikan model lebih sedikit daripada mengacak satu kolom saja. Itu bukti bahwa angka 0,4069 terutama mengukur reaksi model terhadap titik yang mustahil secara fisik, bukan informasi unik `Convex_Area`#cit("11"). Angka 0,2622 pun belum sepenuhnya bersih, karena pasangan luas yang diacak masih tidak konsisten dengan `Perimeter` dan `Major_Axis_Length` (korelasi sekitar 0,97). Kesimpulan yang aman: blok ukuran adalah sumber informasi dominan, `Eccentricity` berada di urutan berikutnya, dan `Extent` tidak berguna; urutan di dalam blok ukuran tidak dapat dipastikan.
+Gambar 13 (kanan) membongkar artefak `Convex_Area`. Mengacak `Area` dan `Convex_Area` bersama hanya menurunkan #emph[macro-F1] sebesar 0,2622 ± 0,0188, dan mengacak #emph[seluruh] empat fitur ukuran sekaligus menurunkan 0,3810 ± 0,0190, masih di bawah 0,4069 untuk `Convex_Area` sendirian. Menghancurkan seluruh informasi ukuran ternyata merugikan model lebih sedikit daripada mengacak satu kolom, sehingga angka 0,4069 terutama mengukur reaksi model terhadap titik yang mustahil secara fisik#cit("11"). Kesimpulan yang aman: blok ukuran adalah sumber informasi dominan, `Eccentricity` berada di urutan berikutnya (0,0427), dan `Extent` tidak berguna (-0,0000); urutan di dalam blok ukuran tidak dapat dipastikan.
 
 #heading(level: 1, numbering: none, outlined: false)[BAB 5 KESIMPULAN DAN KETERBATASAN]
 #counter(heading).update(4)
@@ -616,11 +598,11 @@ Tabel 13 membongkar artefak `Convex_Area`. Ketika `Area` dan `Convex_Area` diaca
 
 == Apa yang didukung data, dan apa yang tidak
 
-Data #emph[mendukung] tiga klaim: (1) fitur morfologi tabular cukup kuat untuk memisahkan Cammeo dan Osmancik dengan sekitar 91% prediksi benar pada data uji, jauh di atas penebak mayoritas; (2) kesalahan bukan noise acak, melainkan butir berukuran menengah di zona tumpang tindih kedua varietas; dan (3) informasi ukuran mendominasi keputusan, sedangkan `Extent` tidak berguna. Sebaliknya, data #emph[tidak mendukung] klaim bahwa SVM adalah algoritme terbaik secara mutlak, peringkat pasti antarfitur di dalam blok ukuran, maupun akurasi 91% sebagai jaminan untuk beras Indonesia atau kondisi pencitraan lain. Ketiga klaim terakhir itulah yang paling mudah terucap dalam presentasi, dan justru yang paling perlu ditahan.
+Data #emph[mendukung] tiga klaim: fitur morfologi tabular cukup kuat untuk memisahkan kedua varietas (sekitar 91% prediksi benar pada data uji), kesalahan berkumpul pada butir berukuran menengah di zona tumpang tindih, dan informasi ukuran mendominasi keputusan. Data #emph[tidak mendukung] klaim bahwa SVM terbaik secara mutlak, peringkat pasti di dalam blok ukuran, maupun akurasi 91% sebagai jaminan untuk beras Indonesia. Klaim-klaim terakhir itulah yang paling mudah terucap saat presentasi, dan justru yang paling perlu ditahan.
 
 == Manfaat potensial
 
-Model klasifikasi berbasis fitur morfologi ini dapat dikembangkan sebagai sistem penyortiran awal mutu beras secara otomatis. Dengan akurasi sekitar 91%, model lebih tepat diposisikan sebagai alat bantu penyaringan cepat, bukan pengganti petugas. Karena kesalahan berkumpul di zona tumpang tindih ukuran, sistem yang jujur justru meneruskan butir di zona itu ke pemeriksaan manual. Dengan begitu, beban petugas berkurang tanpa memaksakan keputusan pada kasus yang memang ambigu.
+Model klasifikasi berbasis fitur morfologi ini dapat dikembangkan sebagai sistem penyortiran awal mutu beras secara otomatis. Dengan akurasi sekitar 91%, model lebih tepat menjadi alat bantu penyaringan cepat, bukan pengganti petugas: butir di zona tumpang tindih ukuran sebaiknya tetap diteruskan ke pemeriksaan manual.
 
 == Keterbatasan data dan metode
 
@@ -723,7 +705,7 @@ Gambar L.1 sampai L.3 memperlihatkan cuplikan notebook final yang telah dijalank
 
 == Lampiran B: Tabel kontribusi anggota kelompok
 
-Kelima anggota kelompok terlibat dalam diskusi pemilihan model, verifikasi akhir kode pada notebook, serta persiapan presentasi proyek akhir. Rincian kontribusi tiap anggota disajikan pada Tabel 14.
+Kelima anggota kelompok terlibat dalam diskusi pemilihan model, verifikasi akhir kode pada notebook, serta persiapan presentasi proyek akhir. Rincian kontribusi tiap anggota disajikan pada Tabel 13.
 
 #figure(
   booktab(
